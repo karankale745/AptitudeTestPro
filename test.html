@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aptitude Test Pro | Online Test</title><link rel="stylesheet" href="style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body class="exam-body">
+<div class="exam-shell"><aside class="sidebar student-sidebar">
+<a class="brand" href="index.html"><img class="brand-logo-img full-brand-logo" src="assets/aptitude-test-pro-logo.png" alt="Aptitude Test Pro"></a>
+<nav class="nav">
+<a class="nav-link" href="index.html"><span><i data-lucide="layout-dashboard"></i></span>Dashboard</a>
+<a class="nav-link" href="index.html#aptitude"><span><i data-lucide="brain-circuit"></i></span>Aptitude Tests</a>
+<a class="nav-link" href="index.html#company"><span><i data-lucide="building-2"></i></span>Company Tests</a>
+<a class="nav-link" href="index.html#mock"><span><i data-lucide="clipboard-list"></i></span>Mock Tests</a>
+<a class="nav-link active" href="result.html"><span><i data-lucide="chart-column"></i></span>My Results</a>
+<a class="nav-link" href="index.html#analytics"><span><i data-lucide="chart-line"></i></span>Analytics</a>
+<a class="nav-link" href="index.html#leaderboard"><span><i data-lucide="trophy"></i></span>Leaderboard</a>
+<a class="nav-link" href="index.html#profile"><span><i data-lucide="user-round"></i></span>Profile</a>
+<a class="nav-link" href="index.html#settings"><span><i data-lucide="settings"></i></span>Settings</a>
+<a class="nav-link" href="auth.html" onclick="fetch('/api/student/logout',{method:'POST'});sessionStorage.clear()"><span><i data-lucide="log-out"></i></span>Logout</a>
+</nav></aside>
+<main class="exam-main">
+<header class="exam-topbar"><div class="exam-name"><i data-lucide="clipboard-list"></i><b>TCS Aptitude Mock Test (50 Questions)</b></div><div class="exam-right"><div class="timer" id="timer"><i data-lucide="timer"></i> 00:58:24</div><button class="btn btn-primary" onclick="finishTest()">Submit Test</button></div></header>
+<div class="exam-layout">
+<section class="panel question-panel">
+<div class="question-top"><b>Question <span id="qNum">1</span> of <span id="qTotal">0</span></b><label><input type="checkbox" id="review"> Mark for Review</label></div>
+<h2 id="questionText">Q12. If the price of an article is increased by 20% and then decreased by 10%, what will be the net change in price?</h2>
+<div id="options" class="answer-options">
+<label><input type="radio" name="answer" value="A"> A. 6% increase</label>
+<label class="selected"><input type="radio" name="answer" value="B" checked> B. 8% increase</label>
+<label><input type="radio" name="answer" value="C"> C. 6% decrease</label>
+<label><input type="radio" name="answer" value="D"> D. 8% decrease</label>
+</div>
+<div class="question-actions"><button class="btn btn-outline" id="prevBtn" onclick="changeQ(-1)">‹ Previous</button><button class="btn btn-outline" onclick="clearAnswer()">Clear Answer</button><button class="btn btn-primary" id="nextBtn" onclick="changeQ(1)">Next ›</button></div>
+</section>
+<aside class="panel palette"><h3>Question Palette</h3><div class="palette-legend"><span><i class="legend-dot answered-dot"></i> Answered</span><span><i class="legend-dot blank-dot"></i> Not Answered</span><span><i class="legend-dot review-dot"></i> Marked</span><span><i class="legend-dot visited-dot"></i> Visited</span></div><div class="number-grid" id="numberGrid"></div></aside>
+</div></main></div>
+<script src="test.js"></script><script>lucide.createIcons();</script></body></html>

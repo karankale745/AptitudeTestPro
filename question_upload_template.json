@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "question": "What is 20% of 250?",
+      "category": "Quantitative Aptitude",
+      "topic": "Percentage",
+      "difficulty": "Easy",
+      "options": {
+        "A": "40",
+        "B": "45",
+        "C": "50",
+        "D": "55"
+      },
+      "answer": "C",
+      "explanation": "20% of 250 = 0.20 × 250 = 50.",
+      "marks": 1
+    },
+    {
+      "question": "Find the next number: 3, 6, 12, 24, ?",
+      "category": "Logical Reasoning",
+      "topic": "Number Series",
+      "difficulty": "Medium",
+      "options": {
+        "A": "36",
+        "B": "42",
+        "C": "48",
+        "D": "54"
+      },
+      "answer": "C",
+      "explanation": "Each term is multiplied by 2.",
+      "marks": 1
+    },
+    {
+      "question": "Choose the word closest in meaning to concise.",
+      "category": "Verbal Ability",
+      "topic": "Vocabulary",
+      "difficulty": "Hard",
+      "options": {
+        "A": "Brief",
+        "B": "Confusing",
+        "C": "Lengthy",
+        "D": "Unclear"
+      },
+      "answer": "A",
+      "explanation": "Concise means brief and to the point.",
+      "marks": 1
+    }
+  ]
+}
