@@ -475,15 +475,34 @@ def student_question_bank_summary():
 @student_req
 def analytics():
  c=db();sid=session['student_id']
+ attempts=c.execute("""SELECT correct,total,time_taken,submitted_at FROM attempts
+  WHERE student_id=? AND submitted_at IS NOT NULL ORDER BY submitted_at""",(sid,)).fetchall()
+ total_questions=sum(int(r['total'] or 0) for r in attempts)
+ total_correct=sum(int(r['correct'] or 0) for r in attempts)
+ accuracy=round(total_correct*100/total_questions,1) if total_questions else 0
+ avg_seconds=round(sum(int(r['time_taken'] or 0) for r in attempts)/len(attempts)) if attempts else 0
+ from zoneinfo import ZoneInfo
+ ist=ZoneInfo('Asia/Kolkata');active_dates=set()
+ for r in attempts:
+  try:
+   stamp=datetime.fromisoformat(r['submitted_at'])
+   if stamp.tzinfo is None: stamp=stamp.replace(tzinfo=timezone.utc)
+   active_dates.add(stamp.astimezone(ist).date())
+  except (TypeError,ValueError): pass
+ today=datetime.now(ist).date();streak=0
+ cursor=today if today in active_dates else today-timedelta(days=1)
+ while cursor in active_dates:
+  streak+=1;cursor-=timedelta(days=1)
  rows=c.execute('''SELECT COALESCE(NULLIF(TRIM(q.category),''),'Uncategorized') category,
   COALESCE(NULLIF(TRIM(q.difficulty),''),'Unspecified') level,
-  COUNT(*) questions, SUM(CASE WHEN json_extract(a.answers_json,'$.'||q.id)=q.answer THEN 1 ELSE 0 END) correct,
+  COUNT(*) questions,
+  SUM(CASE WHEN json_extract(a.answers_json,'$.'||q.id)=q.answer THEN 1 ELSE 0 END) correct,
   COUNT(DISTINCT a.id) attempts
   FROM attempts a JOIN attempt_questions aq ON aq.attempt_id=a.id
   JOIN questions q ON q.id=aq.question_id
   WHERE a.student_id=? AND a.submitted_at IS NOT NULL
   GROUP BY category,level ORDER BY category COLLATE NOCASE,level COLLATE NOCASE''',(sid,)).fetchall()
- c.close();categories={};levels={}
+ categories={};levels={}
  for r in rows:
   cat=r['category'];lev=r['level'];n=int(r['questions'] or 0);ok=int(r['correct'] or 0)
   categories.setdefault(cat,{'category':cat,'questions':0,'correct':0,'attempts':0})
@@ -492,7 +511,17 @@ def analytics():
   levels[lev]['questions']+=n;levels[lev]['correct']+=ok
  for x in categories.values():x['accuracy']=round(x['correct']*100/x['questions'],1) if x['questions'] else 0
  for x in levels.values():x['accuracy']=round(x['correct']*100/x['questions'],1) if x['questions'] else 0
- return jsonify(categories=list(categories.values()),levels=list(levels.values()))
+ rankrow=c.execute('''SELECT position,total_students FROM (
+  SELECT student_id,RANK() OVER (ORDER BY AVG(score) DESC) position,
+  COUNT(*) OVER () total_students FROM attempts
+  WHERE submitted_at IS NOT NULL GROUP BY student_id
+ ) WHERE student_id=?''',(sid,)).fetchone()
+ ranking=(f"#{int(rankrow['position'])} / {int(rankrow['total_students'])}") if rankrow else '—'
+ c.close()
+ return jsonify(overall_accuracy=accuracy,average_time_seconds=avg_seconds,day_streak=streak,
+  ranking=ranking,tests_attempted=len(attempts),total_questions=total_questions,
+  correct_answers=total_correct,categories=list(categories.values()),levels=list(levels.values()))
+
 @app.get('/api/student/leaderboard')
 @student_req
 def leaderboard():

@@ -45,7 +45,26 @@ async function startTest(testId=null){
 async function loadStudentResults(){
  try{const d=await api('/api/student/results');const table=document.querySelector('#results tbody');if(!table)return;table.innerHTML='';d.results.forEach(r=>{const tr=document.createElement('tr');[r.test_name,new Date(r.created_at).toLocaleDateString(),r.total,r.score+'%','Completed'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3)td.innerHTML=`<b class="score">${v}</b>`;tr.appendChild(td)});table.appendChild(tr)})}catch(e){toast(e.message)}
 }
-async function loadAnalytics(){try{const d=await api('/api/student/analytics');const box=document.getElementById('categoryAnalytics');box.innerHTML='';const cats=document.getElementById('studentCategoryBreakdown');const levs=document.getElementById('studentLevelBreakdown');if(cats)cats.innerHTML='';if(levs)levs.innerHTML='';if(!d.categories.length){box.textContent='No completed question data yet.';if(cats)cats.textContent='No completed tests yet.';if(levs)levs.textContent='No completed tests yet.';return}d.categories.forEach(x=>{const p=document.createElement('p');p.textContent=`${x.category}: ${x.questions} questions · ${x.accuracy}% accuracy`;box.appendChild(p);if(cats){const row=document.createElement('p');row.textContent=`${x.category} — ${x.questions} questions (${x.accuracy}% accuracy)`;cats.appendChild(row)}});(d.levels||[]).forEach(x=>{if(levs){const row=document.createElement('p');row.textContent=`${x.level} — ${x.questions} questions (${x.accuracy}% accuracy)`;levs.appendChild(row)}})}catch(e){toast(e.message)}}
+async function loadAnalytics(){
+ try{
+  const d=await api('/api/student/analytics');
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  set('analyticsAccuracy',`${d.overall_accuracy}%`);
+  const mins=Math.floor((d.average_time_seconds||0)/60),secs=(d.average_time_seconds||0)%60;
+  set('analyticsAverageTime',d.tests_attempted?`${mins}m ${secs}s`:'—');
+  set('analyticsStreak',`${d.day_streak} ${d.day_streak===1?'day':'days'}`);
+  set('analyticsRanking',d.ranking);
+  const box=document.getElementById('categoryAnalytics');if(box)box.innerHTML='';
+  const cats=document.getElementById('studentCategoryBreakdown');if(cats)cats.innerHTML='';
+  const levs=document.getElementById('studentLevelBreakdown');if(levs)levs.innerHTML='';
+  if(!d.categories.length){if(box)box.textContent='No completed question data yet.';if(cats)cats.textContent='No completed tests yet.';if(levs)levs.textContent='No completed tests yet.';return;}
+  d.categories.forEach(x=>{
+   const p=document.createElement('p');p.textContent=`${x.category}: ${x.correct}/${x.questions} correct · ${x.accuracy}% accuracy`;box?.appendChild(p);
+   if(cats){const row=document.createElement('p');row.textContent=`${x.category} — ${x.correct}/${x.questions} correct (${x.accuracy}%)`;cats.appendChild(row);}
+  });
+  (d.levels||[]).forEach(x=>{if(levs){const row=document.createElement('p');row.textContent=`${x.level} — ${x.correct}/${x.questions} correct (${x.accuracy}%)`;levs.appendChild(row);}});
+ }catch(e){toast(e.message)}
+}
 async function loadLeaderboard(){try{const d=await api('/api/student/leaderboard');const tb=document.querySelector('#leaderboard tbody');tb.innerHTML='';d.rows.forEach((x,i)=>{const tr=document.createElement('tr');[i+1,x.name,x.tests,x.average+'%'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)})}catch(e){toast(e.message)}}
 async function studentLogout(){try{await api('/api/student/logout',{method:'POST',body:'{}'})}catch(e){}sessionStorage.clear();location.href='auth.html'}
 document.getElementById('studentLogout')?.addEventListener('click',studentLogout);document.getElementById('studentLogoutSettings')?.addEventListener('click',studentLogout);
